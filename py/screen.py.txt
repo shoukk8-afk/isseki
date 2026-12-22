@@ -1,0 +1,7 @@
+# ページの画面に絵を出す窓口。show(幅, 高さ, bytearray) に RGB を 3 バイトずつ並べて渡す。
+import uctypes, host
+
+def show(w, h, buf):
+    if len(buf) != w * h * 3:
+        raise ValueError("画面のデータは %d バイト必要ですが %d バイトあります" % (w * h * 3, len(buf)))
+    host.show(w, h, uctypes.addressof(buf), len(buf))

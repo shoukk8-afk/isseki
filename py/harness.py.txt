@@ -1,0 +1,60 @@
+# 採点と画面表示のための小さな部品。各レッスンのテストはここの test / eq / ok を使う。
+import sys, io, host
+
+class Fail(Exception):
+    pass
+
+def show_value(v, hexa=False):
+    if hexa and isinstance(v, int) and not isinstance(v, bool):
+        return "0x%08x" % (v & 0xffffffff) if v >= 0 else str(v)
+    s = repr(v)
+    return s if len(s) < 160 else s[:157] + "..."
+
+def eq(got, want, label="", hexa=False):
+    if got != want:
+        head = (label + " は ") if label else ""
+        raise Fail("%s%s のはずですが %s になりました" % (head, show_value(want, hexa), show_value(got, hexa)))
+
+def eqx(got, want, label=""):
+    eq(got, want, label, True)
+
+def ok(cond, message):
+    if not cond:
+        raise Fail(message)
+
+def raises(kind, f, label=""):
+    try:
+        f()
+    except kind:
+        return
+    raise Fail("%s では %s が起きるはずですが、起きませんでした" % (label, kind.__name__))
+
+def trace_text(e):
+    """例外を「種類: 内容（ファイル 何行目）」の形にする。テスト側の行は出さない"""
+    s = io.StringIO()
+    sys.print_exception(e, s)
+    where = ""
+    last = ""
+    for line in s.getvalue().split("\n"):
+        if not line.strip():
+            continue
+        last = line.strip()
+        if last.startswith('File "') and "_test.py" not in last and "harness.py" not in last and "<stdin>" not in last:
+            name, rest = last[6:].split('"', 1)
+            num = rest.split("line ")[1].split(",")[0]
+            fn = rest.split(" in ")[-1]
+            where = "（%s の %s 行目、%s の中）" % (name.lstrip("/"), num, fn)
+    return last + where
+
+def test(name):
+    def run(f):
+        try:
+            f()
+        except Fail as e:
+            host.result(name, False, str(e))
+        except Exception as e:
+            host.result(name, False, trace_text(e))
+        else:
+            host.result(name, True, "")
+        return f
+    return run

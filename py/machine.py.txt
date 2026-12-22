@@ -1,0 +1,23 @@
+# ページの「電源」と、学習者の firmware.py をつなぐ。1回呼ばれるたびに、少しずつ実行する。
+import sys
+import firmware
+m = firmware.boot(firmware.make_disk())
+_frames = -1
+
+def machine_step(keys, n):
+    """keys: 空白区切りの文字コード。実行した命令の数を返す（電源が切れたら 0）"""
+    global _frames
+    if keys:
+        m.bus.keys.extend([int(k) for k in keys.split(" ")])
+    done = m.run(n)
+    if m.bus.out:
+        s, m.bus.out = bytes(m.bus.out), bytearray()
+        sys.stdout.buffer.write(s)
+    if m.gpu.frames != _frames:
+        _frames = m.gpu.frames
+        m.fb.show()
+    return 0 if m.bus.off else done
+
+def machine_info():
+    c = m.cpu
+    return "%d %d %d %d" % (c.count, c.traps, m.gpu.frames, c.pc)
