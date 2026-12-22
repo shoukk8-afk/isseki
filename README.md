@@ -2,6 +2,8 @@
 
 トランジスタ1個から、CPU・GPU・コンパイラ・OSを自分で書き、最後に1台のコンピュータとして起動する、ブラウザだけで動く学習サイトです。サーバー側の処理はなく、静的なファイルだけでできています。
 
+公開ページ: https://isseki-chi.vercel.app/
+
 ## 手元で開く
 
 ```bash
@@ -70,6 +72,6 @@ MicroPython（MITライセンス。`py/micropython-LICENSE.txt`）を、WebAssem
 
 ## Vercelで配信する
 
-ビルドは要りません。リポジトリをそのまま静的ファイルとして配信します（`vercel.json`）。`tools/` と `README.md` は `.vercelignore` で外してあります。
+`main` にpushすると、自動で本番に反映されます。ビルドは要りません。リポジトリをそのまま静的ファイルとして配信します（`vercel.json`）。`tools/` と `README.md` は `.vercelignore` で外してあります。
 
 Vercelで開いたときの学習記録は、見ている人のブラウザ（localStorage）だけに残ります。
